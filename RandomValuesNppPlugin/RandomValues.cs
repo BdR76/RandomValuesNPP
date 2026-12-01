@@ -150,7 +150,7 @@ namespace RandomValuesNppPlugin
             int SQLansi = Main.settings.SQLtype;
             var TABLE_NAME = Main.settings.GenerateTablename;
             string recidname = "_record_number";
-            string SQL_TYPE = (Main.settings.SQLtype <= 1 ? (Main.settings.SQLtype == 0 ? "mySQL" : "MS-SQL") : "PostgreSQL");
+            string SQL_TYPE = (Main.settings.SQLtype <= 1 ? (Main.settings.SQLtype == 0 ? "MySQL / MariaDB" : "MS-SQL") : "PostgreSQL");
 
             // default comment
             sb.Append("-- -------------------------------------\r\n");
@@ -158,18 +158,18 @@ namespace RandomValuesNppPlugin
             foreach (var str in comment) sb.Append(string.Format("-- {0}\r\n", str));
             sb.Append(string.Format("-- SQL type: {0}\r\n", SQL_TYPE));
             sb.Append("-- -------------------------------------\r\n");
-            sb.Append(string.Format("CREATE TABLE {0}(\r\n\t", TABLE_NAME));
+            sb.Append(string.Format("CREATE TABLE {0} (\r\n\t", TABLE_NAME));
 
             switch (Main.settings.SQLtype)
             {
                 case 1:
-                    sb.Append(string.Format("[{0}] int IDENTITY(1,1) PRIMARY KEY,\r\n\t", recidname)); // MS-SQL
+                    sb.Append(string.Format("{0} int IDENTITY(1,1) PRIMARY KEY,\r\n\t", recidname)); // MS-SQL
                     break;
                 case 2:
-                    sb.Append(string.Format("\"{0}\" SERIAL PRIMARY KEY,\r\n\t", recidname)); // PostgreSQL
+                    sb.Append(string.Format("{0} SERIAL PRIMARY KEY,\r\n\t", recidname)); // PostgreSQL
                     break;
-                default: // 0=mySQL
-                    sb.Append(string.Format("`{0}` int AUTO_INCREMENT NOT NULL,\r\n\t", recidname)); // mySQL
+                default: // 0=MySQL/MariaDB
+                    sb.Append(string.Format("{0} int NOT NULL AUTO_INCREMENT,\r\n\t", recidname)); // MySQL / MariaDB
                     break;
             }
             var cols = "\t";
@@ -178,13 +178,13 @@ namespace RandomValuesNppPlugin
 
             for (var r = 0; r < list.Count; r++)
             {
-                // determine sql column name -> mySQL = `colname`, MS-SQL = [colname], PostgreSQL = "colname"
+                // determine sql column name -> MySQL/MariaDB = `colname`, MS-SQL = [colname], PostgreSQL = "colname"
                 string sqlname = SQLSafeName(list[r].Description);
 
                 // determine sql datatype
                 var sqltype = "varchar";
                 if (list[r].DataType == RandomDataType.Integer) sqltype = "integer";
-                if (list[r].DataType == RandomDataType.DateTime) sqltype = (Main.settings.SQLtype < 2 ? "datetime" : "timestamp"); // mySQL/MS-SQL = datetime, PostgreSQL=timestamp
+                if (list[r].DataType == RandomDataType.DateTime) sqltype = (Main.settings.SQLtype < 2 ? "datetime" : "timestamp"); // MySQL/MS-SQL = datetime, PostgreSQL=timestamp
                 if (list[r].DataType == RandomDataType.Guid) sqltype = "varchar(36)";
                 if (list[r].DataType == RandomDataType.Decimal)
                 {
@@ -244,10 +244,10 @@ namespace RandomValuesNppPlugin
                             // for PostgreSQL, insert statements on ENUM column must always use quotes, so ('0', '1', '2') instead of (0, 1, 2)
                             if (list[r].DataType == RandomDataType.Integer) list[r].DataType = RandomDataType.String;
                             break;
-                        default: // 0=mySQL
-                            enumvals = enumvals.Replace("\"", "'"); // ENUM on mySQL is always treated as string value
+                        default: // 0=MySQL / MariaDB
+                            enumvals = enumvals.Replace("\"", "'"); // ENUM on MySQL/MariaDB is always treated as string value
                             enumcols1 += string.Format("ALTER TABLE {0} MODIFY COLUMN {1} ENUM('{2}');\r\n", TABLE_NAME, sqlname, enumvals);
-                            // for mySQL, insert statements on ENUM column must always use quotes, so ('0', '1', '2') instead of (0, 1, 2)
+                            // for MySQL/MariaDB, insert statements on ENUM column must always use quotes, so ('0', '1', '2') instead of (0, 1, 2)
                             if (list[r].DataType == RandomDataType.Integer) list[r].DataType = RandomDataType.String;
                             break;
                     }
@@ -262,30 +262,10 @@ namespace RandomValuesNppPlugin
                 };
             };
 
-            // primary key definition for mySQL
-            if (Main.settings.SQLtype == 0) sb.Append(string.Format(",\r\n\tprimary key(`{0}`)", recidname));
+            // primary key definition for MySQL / MariaDB
+            if (Main.settings.SQLtype == 0) sb.Append(string.Format(",\r\n\tprimary key({0})", recidname));
 
             sb.Append("\r\n);\r\n");
-
-            // add enumeration columns
-            if (enumcols1 != "") sb.Append(string.Format("-- Enumeration columns (optional)\r\n/*\r\n{0}{1}*/\r\n", enumcols1, enumcols2));
-
-            // add comment table
-            var tabcomment = string.Join("\r\n", comment).Replace("'", "''");
-            sb.Append("-- Table comment\r\n");
-            switch (Main.settings.SQLtype)
-            {
-                case 1:
-                    sb.Append(string.Format("EXEC sp_addextendedproperty 'Comment', N'{1}', N'SCHEMA', DBO, N'TABLE', {0}\r\nGO\r\n", TABLE_NAME, tabcomment)); // MS-SQL
-                    //sb.Append(string.Format("EXEC sys.sp_addextendedproperty @name = N'comment', @value = N'{0}' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'{1}'\r\nGO\r\n", coment, tablemmaf)); // MS-SQL alt
-                    break;
-                case 2:
-                    sb.Append(string.Format("COMMENT ON TABLE {0} IS '{1}';\r\n", TABLE_NAME, tabcomment)); // PostgreSQL
-                    break;
-                default: // 0=mySQL
-                    sb.Append(string.Format("ALTER TABLE {0} COMMENT '{1}';\r\n", TABLE_NAME, tabcomment)); // mySQL
-                    break;
-            }
 
             var maxrec = 0;
             var MaxSQLrows = Main.settings.GenerateBatch;
@@ -300,7 +280,7 @@ namespace RandomValuesNppPlugin
                     sb.Append("\r\n-- -------------------------------------\r\n");
                     sb.Append(String.Format("-- insert records {0} - {1}\r\n", (i+1), maxrec));
                     sb.Append("-- -------------------------------------\r\n");
-                    sb.Append(string.Format("INSERT INTO {0}(\r\n", TABLE_NAME));
+                    sb.Append(string.Format("INSERT INTO {0} (\r\n", TABLE_NAME));
                     sb.Append(cols);
                     sb.Append("\r\n) VALUES");
                 }
@@ -338,6 +318,27 @@ namespace RandomValuesNppPlugin
                     sb.Append(";\r\n\r\n");
                 };
             };
+
+            // add enumeration columns
+            if (enumcols1 != "") sb.Append(string.Format("-- Enumeration columns (optional)\r\n/*\r\n{0}{1}*/\r\n", enumcols1, enumcols2));
+
+            // add comment table
+            comment.Insert(0, "Table generated using");
+            var tabcomment = string.Join("\r\n", comment).Replace("'", "''");
+            sb.Append("-- Table comment\r\n");
+            switch (Main.settings.SQLtype)
+            {
+                case 1:
+                    sb.Append(string.Format("EXEC sp_addextendedproperty 'Comment', N'{1}', N'SCHEMA', DBO, N'TABLE', {0};\r\n", TABLE_NAME, tabcomment)); // MS-SQL
+                    //sb.Append(string.Format("EXEC sys.sp_addextendedproperty @name = N'comment', @value = N'{0}' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'{1}'\r\nGO\r\n", coment, tablemmaf)); // MS-SQL alt
+                    break;
+                case 2:
+                    sb.Append(string.Format("COMMENT ON TABLE {0} IS '{1}';\r\n", TABLE_NAME, tabcomment)); // PostgreSQL
+                    break;
+                default: // 0=MySQL / MariaDB
+                    sb.Append(string.Format("ALTER TABLE {0} COMMENT '{1}';\r\n", TABLE_NAME, tabcomment)); // MySQL / MariaDB
+                    break;
+            }
         }
 
         private static string SQLSafeName(string sqlname)

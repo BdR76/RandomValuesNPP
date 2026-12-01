@@ -333,7 +333,7 @@
             this.cmbSQLtype.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbSQLtype.FormattingEnabled = true;
             this.cmbSQLtype.Items.AddRange(new object[] {
-            "MySQL",
+            "MySQL / MariaDB",
             "MS-SQL",
             "PostgreSQL"});
             this.cmbSQLtype.Location = new System.Drawing.Point(194, 0);
@@ -343,6 +343,11 @@
             // 
             // numBatch
             // 
+            this.numBatch.Increment = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
             this.numBatch.Location = new System.Drawing.Point(44, 1);
             this.numBatch.Maximum = new decimal(new int[] {
             1000000,
@@ -379,6 +384,11 @@
             // numAmount
             // 
             this.numAmount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.numAmount.Increment = new decimal(new int[] {
+            100,
+            0,
+            0,
+            0});
             this.numAmount.Location = new System.Drawing.Point(82, 313);
             this.numAmount.Maximum = new decimal(new int[] {
             1000000,
