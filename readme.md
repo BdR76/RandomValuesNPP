@@ -12,19 +12,25 @@ RandomValues is based on a prototype project [randomdata](http://bdrgames.nl/hom
 
 How to install
 --------------
-The RandomValues plugin is available in the Plugins Admin in Notepad++ v8.1.9.1 or newer.
 
+The RandomValues plugin is available in Notepad++ in the Plugins Admin menu.
+
+* Install [Notepad++](https://notepad-plus-plus.org/)
 * In Notepad++ go to menu item `Plugins > Plugins Admin...`
-* On tab `Available` search for the plugin named `Random Values`
-* Check the checkbox and click the `Install` button
+* On tab `Available` search for `random values`
+* Check the checkbox and press `Install` button
 * Click `Yes` to quit Notepad++ and "continue the operations"
 * Click `Yes` on the Windows notification "Allow app to make changes"
 
-If you have a Notepad++ version older than v8.1.9.1 or want to install it manually:  
-Copy the file [RandomValuesNppPlugin.dll (32bit)](/RandomValuesNppPlugin/bin/Release/)  
-to new folder `.\Program Files (x86)\Notepad++\plugins\RandomValuesNppPlugin\RandomValuesNppPlugin.dll`.
-For the 64-bit version, it's the same except copy the [RandomValuesNppPlugin.dll (64bit)](/RandomValuesNppPlugin/bin/Release-x64/)  
-to `.\Program Files\Notepad++\plugins\RandomValuesNppPlugin\RandomValuesNppPlugin.dll`.
+Note: the plug-in is available in the Plugins Admin menu since
+Notepad++ v8.1.9.1 (november 2021). If you have an older Notepad++ version or
+want to install the plug-in manually:
+
+* Go to the [releases page](https://github.com/BdR76/RandomValuesNPP/releases)
+* Find the latest release
+* 32bit version; unzip [RandomValuesNppPlugin.dll (32bit)](../../releases/download/0.4/RandomValuesNppPlugin_x86.zip/) to folder `.\Program Files (x86)\Notepad++\plugins\RandomValuesNppPlugin\RandomValuesNppPlugin.dll`.
+* 64bit version; unzip [RandomValuesNppPlugin.dll (64bit)](../../releases/download/0.4/RandomValuesNppPlugin_x64.zip/) to folder `.\Program Files\Notepad++\plugins\RandomValuesNppPlugin\RandomValuesNppPlugin.dll`.
+* restart Notepad++
 
 How to use it
 -------------
@@ -47,23 +53,24 @@ Examples for String text values.
 
     mask character
     --------------------------------
-    A  random vowel (AEIOU)
-    B  random consonant (BCDFGHJKLMNPQRSTVWXYZ)
-    9  random digit (0123456789)
-    F  random hexadecimal digit (0123456789ABCDEF)
-    @  random symbol (!@#$%^&*+-)
-    X  random letter (vowel or consonant)
-    Y  random letter or digit
-    Z  random letter or digit or symbol
+    A, a   random vowel (AEIOU, aeiou)
+    B, b   random consonant (BCDFGHJKLMNPQRSTVWXYZ, bcdfghjklmnpqrstvwxyz)
+    9      random digit (0123456789)
+    F, f   random hexadecimal digit (0123456789ABCDEF, 0123456789abcdef)
+    @      random symbol (!@#$%^&*+-)
+    X, x   random letter (vowel or consonant), uppercase or lowercase
+    Y, y   random letter or digit, uppercase or lowercase
+    Z, z   random letter or digit or symbol, uppercase or lowercase
 
 You can add a mask for the random values, depending on the data type. Here are some examples of using a mask (Note that DateTime masks are case sensitive):
 
     Data type   Mask           remark
     ---------------------------------------------------------------------
-    String      ababab99              For string values, generates "exakir97" etc.
+    String      ABABAB99              For string values, generates "exakir97" etc. uppercase
+    String      ababab99              For string values, generates "yekura43" etc. lowercase
     String      xxxyyyzz99            passwords, see below for extra options `MixMask`, `pwsafe` and `case`
-    DateTime    yyyy/MM/dd            datetime values, "2024/12/31" etc.
-    DateTime    dd-MM-yyyy HH:mm:ss   datetime values, "31-12-2024 23:59:59" etc.
+    DateTime    yyyy/MM/dd            datetime values, "2026/12/31" etc.
+    DateTime    dd-MM-yyyy HH:mm:ss   datetime values, "31-12-2026 23:59:59" etc.
     DateTime    HH:mm:ss              datetime values, just the time part
     Integer     -                     no mask supported
     Decimal     -                     no mask supported
@@ -86,10 +93,10 @@ Examples of ranges for integer values
 
 Examples of ranges for date values
 
-    2023..2024                Random date value between 2023-01-01 up to and including 2024-12-31
-    2023-06..2024-04          Random date value between 2023-06-01 up to and including 2024-04-30
-    2023-06-01..2023-07-01    Random date value between 2023-06-01 up to and including 2023-07-01
-    2023..2023                Random date value between 2023-01-01 up to and including 2023-12-31
+    2026..2027                Random date value between 2026-01-01 up to and including 2027-12-31
+    2026-06..2027-04          Random date value between 2026-06-01 up to and including 2027-04-30
+    2026-06-01..2026-07-01    Random date value between 2026-06-01 up to and including 2026-07-01
+    2026..2026                Random date value between 2026-01-01 up to and including 2026-12-31
 
 Examples of ranges for string values
 
@@ -110,7 +117,7 @@ The RandomValues plugin is pretty much finished for now, but here is a list of f
 * ~~additional mask options uppercase/mixed case (for passwords)~~
 * ~~option; limit to minimum/maximum values~~
 * option; take x values from a set of values (needed? can also be done using sets)
-* output xml, also path support? @properties etc. maybe?
+* ~~output xml, also path support? @properties etc. maybe?~~
 * replace values in csv format, replace only in column X (too specific, really needed?)
 * replace regex? is this needed? can also use default Notepad++ regex search + generate value
 
@@ -154,6 +161,6 @@ History
 24-oct-2021 - v0.2 Various bug fixes and added to Plugins Admin  
 13-nov-2021 - v0.2.1 Fluent UI icons, extra SQL options, various bug fixes  
 17-dec-2023 - v0.3 PostgreSQL support, toolbar icon updated, various bug fixes  
+04-dec-2026 - v0.4 Generate XML add XPath support, various bug fixes
 
-BdR©2026 Free to use - send questions or comments: Bas de Reuver - bdr1976@gmail.com
-
+BdR©2021-2026 Free to use - send questions or comments: Bas de Reuver - bdr1976@gmail.com

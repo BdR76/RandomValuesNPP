@@ -77,7 +77,7 @@ def adjust_casing(strval, capitals):
                 # was previous character a space?
                 upper = prevspc
                 # is current character a space?
-                prevspc = (c == " " | c == "." | c == ",")
+                prevspc = (c == ' ' or c == '.' or c == ',')
             else:
                 # mixed/random capitalization
                 rnd = random.randint(1, 100) # max = exclusive upper bound, so 1..101, not including max, returns values from 1..100
@@ -197,10 +197,9 @@ BIRTHDATE_MAX = nowdate - relativedelta(years=18)
 for col in range(0, TOTAL_COLUMNS):
     print(("%s.." % (col+1)), end = '')
     tmpval = []
-    for row in range(0, 100):
-        # differnt columns values
+    for row in range(0, TOTAL_LINES):
+        # random value per column
         val = None
-        # random values per column
         if col == 0:
             val = ''.join(random.choices(string.digits, k=7))
         elif col == 1:
@@ -208,9 +207,11 @@ for col in range(0, TOTAL_COLUMNS):
         elif col == 2:
             val = random.choice(["Male", "Female"])
         elif col == 3:
-            val = round(random.uniform(18.0, 25.0), 1) # bmi
+            val = round(random.uniform(18.0, 30.0), 1) # bmi
         elif col == 4:
-            val = random.randint(140, 200) # height
+            # height normal distribution, male and female
+            avgh = 182 if df.loc[row,:].values[2] == "Male" else 168
+            val = round(random.gauss(avgh, 6))
         elif col == 5:
             # weight is based on bmi/height, to get semi-realistic height/weight values
             bmi = df.loc[row,:].values[3] # column 3 is bmi
@@ -226,6 +227,9 @@ for col in range(0, TOTAL_COLUMNS):
         elif col == 9:
             val = random.choice(["Yes", "Yes", "Yes", "No"]) # 75% Yes, 25% No
         elif col == 10:
+            ## Random fictional street address
+            ## val = random.choice(alpha_list) + random.choice(["street", "lane", " avenue"]) + " " + str(random.randint(1, 100))
+            ## val = adjust_casing(val, 2)
             # random fictional e-mail address, compiled out of sevaral random values
             dummy = random.randint(1, 100)
             val = random.choice(alpha_list) if dummy >=50 else random.choice(notreal_list)

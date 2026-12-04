@@ -3,6 +3,7 @@ using Kbg.NppPluginNET.Tools;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace RandomValuesNppPlugin
@@ -150,6 +151,7 @@ namespace RandomValuesNppPlugin
 
             // example based on current year
             var yr = DateTime.Now.Year;
+            var mn = $"{DateTime.Now.AddMonths(-5):yyyy-MM}..{DateTime.Now:yyyy-MM}";
 
             // add random example
             string[] examples = new string[] {
@@ -159,7 +161,7 @@ namespace RandomValuesNppPlugin
                 "Length cm|Integer||140..200|empty=5",
                 "Weight kg|Decimal||50.0..100.0|empty=5",
                 "Postal code|String|9999XX||",
-                string.Format("Follow-up date|DateTime|M/d/yyyy|{0}-01..{0}-05|", yr),
+                string.Format("Follow-up date|DateTime|M/d/yyyy|{0}|", mn),
                 "Glucose BL mmol/l|Decimal||3,9..5,6|",
                 "Lab verified 75perc|String||Yes,Yes,Yes,No|",
                 "Remarks free text|String|||width=50"
@@ -179,7 +181,15 @@ namespace RandomValuesNppPlugin
 
             // get all arguments
             var args = strargs.Split('|');
-            var desc = String.Format("{0} ({1})", args[0], (idx + 1));
+
+            // make sure description is unique
+            var desc = args[0];
+            var baseDesc = desc;
+            var counter = 2;
+            while (listRandomValues.Any(x => x.Description == desc))
+            {
+                desc = $"{baseDesc} {counter++}";
+            }
 
             // add row
             listRandomValues.Insert(idx, new RandomValueListItem(desc, args[1], args[2], args[3], args[4]));

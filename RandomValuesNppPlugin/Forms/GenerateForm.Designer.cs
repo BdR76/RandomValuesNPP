@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.btnOk = new System.Windows.Forms.Button();
             this.btnCancel = new System.Windows.Forms.Button();
             this.cmbOutputType = new System.Windows.Forms.ComboBox();
@@ -143,15 +143,15 @@
             this.colOptions,
             this.colOptionsBtn});
             this.gridRandomValues.ContextMenuStrip = this.ctxmnuGrid;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Window;
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.ControlText;
-            dataGridViewCellStyle1.NullValue = "\"\"";
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridRandomValues.DefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.SystemColors.Window;
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle2.ForeColor = System.Drawing.SystemColors.ControlText;
+            dataGridViewCellStyle2.NullValue = "\"\"";
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridRandomValues.DefaultCellStyle = dataGridViewCellStyle2;
             this.gridRandomValues.EnableHeadersVisualStyles = false;
             this.gridRandomValues.Location = new System.Drawing.Point(14, 12);
             this.gridRandomValues.Name = "gridRandomValues";
@@ -325,7 +325,7 @@
             this.pnlSQL.Controls.Add(this.lblSQLtype);
             this.pnlSQL.Location = new System.Drawing.Point(152, 312);
             this.pnlSQL.Name = "pnlSQL";
-            this.pnlSQL.Size = new System.Drawing.Size(367, 29);
+            this.pnlSQL.Size = new System.Drawing.Size(376, 29);
             this.pnlSQL.TabIndex = 10;
             // 
             // cmbSQLtype
@@ -338,7 +338,7 @@
             "PostgreSQL"});
             this.cmbSQLtype.Location = new System.Drawing.Point(194, 0);
             this.cmbSQLtype.Name = "cmbSQLtype";
-            this.cmbSQLtype.Size = new System.Drawing.Size(92, 21);
+            this.cmbSQLtype.Size = new System.Drawing.Size(174, 21);
             this.cmbSQLtype.TabIndex = 12;
             // 
             // numBatch
