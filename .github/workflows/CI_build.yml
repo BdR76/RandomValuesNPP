@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 jobs:
   build:
-    runs-on: windows-2019
+    runs-on: windows-latest
     strategy:
       max-parallel: 4
       matrix:
@@ -13,25 +13,24 @@ jobs:
 
     steps:
     - name: Checkout repo
-      uses: actions/checkout@v4.0.0
+      uses: actions/checkout@v5
 
-    - name: Add msbuild to PATH
-      uses: microsoft/setup-msbuild@v1.3.1
+    - name: Add MSBuild to PATH
+      uses: microsoft/setup-msbuild@v3
 
-    - name: MSBuild of solution
-      run: msbuild RandomValuesNppPlugin.sln /p:configuration="${{ matrix.build_configuration }}" /p:platform="${{ matrix.build_platform }}" /m /verbosity:minimal
+    - name: Build solution
+      run: msbuild RandomValuesNppPlugin.sln /p:Configuration="${{ matrix.build_configuration }}" /p:Platform="${{ matrix.build_platform }}" /m /verbosity:minimal
 
     - name: Archive artifacts for x64
       if: matrix.build_platform == 'x64' && matrix.build_configuration == 'Release'
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
           name: plugin_dll_x64
           path: RandomValuesNppPlugin\bin\${{ matrix.build_configuration }}-x64\RandomValuesNppPlugin.dll
 
     - name: Archive artifacts for x86
       if: matrix.build_platform == 'x86' && matrix.build_configuration == 'Release'
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
           name: plugin_dll_x86
           path: RandomValuesNppPlugin\bin\${{ matrix.build_configuration }}\RandomValuesNppPlugin.dll
-
