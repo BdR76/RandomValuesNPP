@@ -1,6 +1,8 @@
 ﻿using Kbg.NppPluginNET;
+using Kbg.NppPluginNET.Tools;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -357,27 +359,6 @@ namespace RandomValuesNppPlugin
             return res;
         }
 
-        private static string GetValidXMLTagName(string xmlkey)
-        {
-            // replace invalid XML characters with space
-            var validTagName = "";
-            foreach (char ch in xmlkey)
-            {
-                validTagName += (XmlConvert.IsNCNameChar(ch) ? ch : ' ');
-            }
-
-            // replace all spaces (also double/multiple spaces) with single underscore
-            RegexOptions options = RegexOptions.None;
-            Regex regex = new Regex("[ ]{1,}", options);
-            validTagName = regex.Replace(validTagName, "_");
-
-            // if starts with digit, add a '_' at start
-            if (validTagName == "" || !XmlConvert.IsStartNCNameChar(validTagName[0]))
-                validTagName = "_" + validTagName;
-
-            return validTagName;
-        }
-
         private static string GetValidXMLValue(String strval)
         {
 
@@ -389,12 +370,82 @@ namespace RandomValuesNppPlugin
             return strval;
         }
 
+        private static void AddXmlValue(
+            XmlDocument doc,
+            XmlNode root,
+            string xpath,
+            string value)
+        {
+            string[] parts = xpath.Split('/');
+
+            XmlNode current = root;
+
+            // Skip root element if already supplied
+            int start = parts[0] == root.Name ? 1 : 0;
+
+            for (int i = start; i < parts.Length; i++)
+            {
+                string part = parts[i];
+
+                // Attribute
+                if (part.StartsWith("@"))
+                {
+                    XmlElement element = current as XmlElement;
+
+                    part = XmlConvert.EncodeLocalName(part.Substring(1));
+
+                    if (element != null)
+                        element.SetAttribute(part, value);
+
+                    return;
+                }
+
+                // Text node
+                if (part == "text()")
+                {
+                    current.InnerText = value;
+                    return;
+                }
+
+                // Parse element name and optional index
+                string name = part;
+                int index = 1;
+
+                int bracket = part.IndexOf('[');
+
+                if (bracket >= 0)
+                {
+                    name = part.Substring(0, bracket);
+
+                    index = int.Parse(
+                        part.Substring(bracket + 1,
+                        part.Length - bracket - 2));
+                }
+
+                // Find existing elements with this name
+                name = XmlConvert.EncodeLocalName(name);
+                XmlNodeList nodes = current.SelectNodes(name);
+
+                // Create missing elements
+                while (nodes.Count < index)
+                {
+                    current.AppendChild(doc.CreateElement(name));
+                    nodes = current.SelectNodes(name);
+                }
+
+                current = nodes[index - 1];
+            }
+
+            // Path ends with an element
+            current.InnerText = value;
+        }
+
         private static void GenerateXML(StringBuilder sb, List<RandomValue> list, int amount)
         {
             // change to valid tagnames, outside of the amount-loop because it only needs to be done once per column description
             for (var r = 0; r < list.Count; r++)
             {
-                list[r].Description = GetValidXMLTagName(list[r].Description);
+                list[r].Description = list[r].Description.Replace(' ', '_');
             }
 
             // XML root node
@@ -406,23 +457,47 @@ namespace RandomValuesNppPlugin
             foreach (var str in comment) sb.Append(string.Format("\t{0}\r\n", str));
             sb.Append("\t-->\r\n");
 
-            // random XML values
-            for (var i = 0; i < amount; i++)
+            XmlWriterSettings settings = new XmlWriterSettings
             {
-                sb.Append(string.Format("\t<{0}>\r\n", Main.settings.GenerateTablename));
-                for (var r = 0; r < list.Count; r++)
-                {
-                    var val = GetValidXMLValue(list[r].NextValue());
-
-                    if (val == "")
-                        sb.Append(string.Format("\t\t<{0}/>\r\n", list[r].Description));
-                    else
-                        sb.Append(string.Format("\t\t<{0}>{1}</{0}>\r\n", list[r].Description, val));
-                }
-                sb.Append(string.Format("\t</{0}>\r\n", Main.settings.GenerateTablename));
+                Indent = true,
+                IndentChars = "\t",
+                NewLineChars = "\r\n\t",
+                OmitXmlDeclaration = true,
+                ConformanceLevel = ConformanceLevel.Fragment
             };
+
+            using (StringWriter sw = new StringWriter(sb))
+            {
+                // random XML values
+                for (var i = 0; i < amount; i++)
+                {
+                    //sb.Append(string.Format("\t<{0}>\r\n", Main.settings.GenerateTablename));
+
+                    // next record, new XML document for this record only
+                    XmlDocument xmldoc = new XmlDocument();
+                    XmlElement xmlroot = xmldoc.CreateElement(Main.settings.GenerateTablename);
+                    xmldoc.AppendChild(xmlroot);
+
+                    for (var r = 0; r < list.Count; r++)
+                    {
+                        var val = GetValidXMLValue(list[r].NextValue());
+
+                        // add value and incl. interpreting the XPath from column name
+                        AddXmlValue(xmldoc, xmlroot, list[r].Description, val);
+                    }
+
+                    // Append this record's XML to the StringBuilder
+                    sb.Append("\t");
+                    using (XmlWriter writer = XmlWriter.Create(sw, settings))
+                    {
+                        xmlroot.WriteTo(writer);
+                    }
+                    sb.Append("\r\n");
+                }
+            }
             sb.Append("</RandomValues>\r\n");
         }
+
         private static void GenerateJSON(StringBuilder sb, List<RandomValue> list, int amount)
         {
             // for JSON numeric format always use point decimals
