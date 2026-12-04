@@ -42,9 +42,21 @@ You can configure the five random value menu items in the menu `Plugins > Random
 Set the first menu item to your preferred random value type (password, GUID, etc.).
 Clicking the dice icon in the Notepad++ toolbar will generate a new random value.
 
-Tip: You can customize the 5 menu items in the plugin settings screen, and `MenuItem1` is the default random value when clicking the dice icon in the toolbar, for quick and easy access. To customize a random value, you  can first configure random values in the "Generate random values" screen and test it to see the results. Then go to the settings screen and copy&paste the random-value configuration line from `GenerateCol01` to the `MetnuItem1` entry.
+Tip: You can customize the 5 menu items in the plugin settings screen,
+and `MenuItem1` is the default random value when clicking the dice icon in the
+toolbar, for quick and easy access. To customize a random value, you  can
+first configure random values in the "Generate random values" screen and test
+it to see the results. Then go to the settings screen and copy&paste the
+random-value configuration line from `GenerateCol01` to the `MetnuItem1` entry.
 
 `NOTE: changing the configuration of the menu items requires a restart of Notepad++`
+
+Select "Generate random values" to generate random values in the format CSV,
+tab separated, semi-colon separated, SQL script, XML or JSON. For SQL script,
+you can choose from compatible formats MySQL/MariudaDB, MS-SQL or PostgreSQL.
+For XML, note that you can use Xpath to structure the output XML.
+Set "Description" as `patient/@birthdate` and the output will be like
+`<patient birthdate="2008-03-14" />` for example.
 
 Masks
 ----------
